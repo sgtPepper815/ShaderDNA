@@ -1,5 +1,7 @@
 #include <glm/glm.hpp>
 #include <random>
+#include <algorithm>
+#include <ctime>
 
 #include "Genome.h"
 
@@ -8,7 +10,7 @@ void Genome::generateDNAPopulation(int populationSize, std::vector<DNA>* populat
 {
 	std::srand(static_cast<unsigned int>(std::time(nullptr)));
 
-	for(int i = 0; i <= populationSize; i++)
+	for(int i = 0; i < populationSize; i++)
 	{ 
 		DNA dna;
 		dna.frequency = 6.0f + static_cast<float>(rand()) / RAND_MAX * 12.0f;
@@ -46,15 +48,26 @@ DNA Genome::createChild(std::vector<DNA>* population, float mutationRate, float 
 	child.colorA = population->at(values[3]).colorA;
 	child.colorB = population->at(values[4]).colorB;
 
-	// mutation: randomly change some attributes of the child DNA
-	for (int i = 0; i < num_values; i++)
-	{
-		if (static_cast<float>(rand()) / (static_cast<double>(RAND_MAX) + 1.0) < mutationRate)
+	// mutation
+	auto mutate = [&](float& gene, float min, float max)
 		{
-			values[i] += (static_cast<float>(rand()) / RAND_MAX * 2.0f - 1.0f)
-				* mutationStrength;
-		}
-	}
+			if (static_cast<double>(rand()) / (static_cast<double>(RAND_MAX) + 1.0) < mutationRate)
+			{
+				const float offset = static_cast<float>(rand()) / static_cast<float>(RAND_MAX) * 2.0f - 1.0f;
+				gene = std::clamp(gene + offset * mutationStrength * (max - min), min, max);
+			}
+		};
+
+	mutate(child.frequency, 6.0f, 18.0f);
+	mutate(child.distortion, 0.5f, 3.5f);
+	mutate(child.speed, 0.0f, 7.0f);
+
+	mutate(child.colorA.r, 0.0f, 1.0f);
+	mutate(child.colorA.g, 0.0f, 1.0f);
+	mutate(child.colorA.b, 0.0f, 1.0f);
+	mutate(child.colorB.r, 0.0f, 1.0f);
+	mutate(child.colorB.g, 0.0f, 1.0f);
+	mutate(child.colorB.b, 0.0f, 1.0f);
 	
 
 	return child;

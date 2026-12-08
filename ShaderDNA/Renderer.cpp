@@ -117,7 +117,9 @@ void Renderer::setupShaderAndGeometry()
 
 	// create a child with crossover and mutation
 	// mutationRate should be between 0% and 100%
-	DNA child = Genome::createChild(&population, 0.35f, 2.0f);
+	// mutationRate:     chance per gene to mutate (0.0 - 1.0)
+	// mutationStrength: max. shift as a fraction of the gene's range (0.15 = 15 %)
+	DNA child = Genome::createChild(&population, 0.35f, 0.15f);
 
 	UploadGenomeToShader(shaders.mainShader, child);
 	UploadGenomeToShader(shaders.parentShader_1, population[0]);
