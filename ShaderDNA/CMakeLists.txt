@@ -9,7 +9,6 @@ add_executable(ShaderDNA
     DNA.h
     GUI.h
     GUI.cpp
-    utils.h
     Framebuffer.h
     Shaders.h
 )
