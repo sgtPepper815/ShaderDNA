@@ -7,6 +7,7 @@
 #include "Genome.h"
 
 #include <dwmapi.h>
+#include <stdexcept>
 
 constexpr int WINDOW_WIDTH = 800;
 constexpr int WINDOW_HEIGHT = 600;
@@ -17,8 +18,7 @@ void Renderer::init()
 {
 	if (!glfwInit()) 
 	{
-		std::cout << "Failed to init GLFW" << std::endl;
-		cleanup();
+		throw std::runtime_error("Failed to initialize GLFW");
 	}
 
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
@@ -28,8 +28,8 @@ void Renderer::init()
 	mWindow = glfwCreateWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "ShaderDNA", NULL, NULL);
 	if (mWindow == NULL)
 	{
-		std::cout << "Failed to create GLFW window" << std::endl;
-		cleanup();
+		glfwTerminate();
+		throw std::runtime_error("Failed to create GLFW window");
 	}
 
 	BOOL darkMode = TRUE;
@@ -50,7 +50,10 @@ void Renderer::init()
 
 	if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
 	{
-		std::cout << "Failed to initialize GLAD" << std::endl;
+		sglfwDestroyWindow(mWindow);
+		mWindow = nullptr;
+		glfwTerminate();
+		throw std::runtime_error("Failed to initialize GLAD");
 	}
 
 	gui = std::make_unique<GUI>(mWindow);
@@ -159,8 +162,6 @@ void Renderer::run()
 
 		glfwSwapBuffers(mWindow);
 	}
-
-	cleanup();
 }
 
 void Renderer::cleanup()
@@ -278,7 +279,7 @@ void Renderer::createMainViewFrameBuffer()
 
 	if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
 	{
-		std::cerr << "Framebuffer incomplete!" << std::endl;
+		throw std::runtime_error("Main framebuffer incomplete");
 	}
 
 	glBindFramebuffer(GL_FRAMEBUFFER, 0);

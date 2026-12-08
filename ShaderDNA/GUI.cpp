@@ -2,7 +2,6 @@
 
 GUI::GUI(GLFWwindow* window)
 { 
-    // Der OpenGL-Kontext muss hier bereits aktiv sein.
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
 	setupTheme();
@@ -136,7 +135,6 @@ void GUI::DrawMainViewport(std::array<float, 3> &bg, GLuint &shader,
 
 	if (renderWidth > 0 && renderHeight > 0)
 	{
-		// Framebuffer bei Größenänderung anpassen
 		if (renderWidth != fboWidth || renderHeight != fboHeight)
 		{
 			fboWidth = renderWidth;
@@ -263,7 +261,7 @@ void GUI::DrawSecondViewport(
 
             if (program == 0 || target.fbo == 0 || target.texture == 0)
             {
-                ImGui::Text("Parent %d: nicht initialisiert", i + 1);
+                ImGui::Text("Parent %d: not initialized", i + 1);
             }
             else
             {

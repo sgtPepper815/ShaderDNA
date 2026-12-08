@@ -25,7 +25,7 @@ public:
 
 	QuadVertices createScreenQuad(int size, int screen_width, int screen_height);
 
-	unsigned int VBO, VAO, EBO;
+	unsigned int VBO = 0, VAO = 0, EBO = 0;
 
 	Shaders shaders;
 
@@ -33,7 +33,7 @@ public:
 	void UploadGenomeToShader(GLuint program, const DNA& dna);
 
 private:
-	GLFWwindow* mWindow;
+	GLFWwindow* mWindow = nullptr;
 	std::unique_ptr<GUI> gui = nullptr;
 	void setupShaderAndGeometry();
 	void SetResolutionAndTimeUniforms(int width, int height);

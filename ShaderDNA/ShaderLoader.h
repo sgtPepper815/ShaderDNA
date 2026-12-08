@@ -16,7 +16,7 @@ namespace ShaderLoader
 
         if (!file.is_open())
             throw std::runtime_error(
-                "Shader-Datei konnte nicht geoeffnet werden: "
+                "Failed to open shader file: "
                 + path.string()
             );
 
@@ -25,7 +25,7 @@ namespace ShaderLoader
 
         if (file.bad())
             throw std::runtime_error(
-                "Fehler beim Lesen: " + path.string()
+                "Failed to read file: " + path.string()
             );
 
         return content.str();
@@ -37,7 +37,7 @@ namespace ShaderLoader
         GLuint shader = glCreateShader(type);
 
         if (shader == 0)
-            throw std::runtime_error("glCreateShader fehlgeschlagen.");
+            throw std::runtime_error("glCreateShader failed.");
 
         const char* code = source.c_str();
         glShaderSource(shader, 1, &code, nullptr);
@@ -60,7 +60,7 @@ namespace ShaderLoader
             glDeleteShader(shader);
 
             throw std::runtime_error(
-                "Shader-Kompilierung fehlgeschlagen: "
+                "Shader compilation failed: "
                 + path.string() + "\n" + log
             );
         }
@@ -75,7 +75,6 @@ namespace ShaderLoader
         const auto vertexPath = directory / (name + ".vert");
         const auto fragmentPath = directory / (name + ".frag");
 
-        // Beide Dateien lesen, bevor OpenGL-Objekte erzeugt werden.
         const auto vertexSource = readFile(vertexPath);
         const auto fragmentSource = readFile(fragmentPath);
 
@@ -93,7 +92,7 @@ namespace ShaderLoader
             program = glCreateProgram();
 
             if (program == 0)
-                throw std::runtime_error("glCreateProgram fehlgeschlagen.");
+                throw std::runtime_error("glCreateProgram failed.");
 
             glAttachShader(program, vertex);
             glAttachShader(program, fragment);
@@ -114,7 +113,7 @@ namespace ShaderLoader
                 );
 
                 throw std::runtime_error(
-                    "Shader-Linking fehlgeschlagen:\n" + log
+                    "Shader-Linking failed:\n" + log
                 );
             }
 
