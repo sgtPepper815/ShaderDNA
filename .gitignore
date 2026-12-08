@@ -1,4 +1,21 @@
-# Visual Studio
-.vs/
-**/.vs/
+# Build-Ordner
 out/
+build/
+cmake-build-*/
+CMakeUserPresets.json
+
+# IDEs
+.vs/
+.vscode/
+.idea/
+*.user
+
+# Compiler- und Linker-Artefakte
+*.obj
+*.o
+*.lib
+*.a
+*.pdb
+*.ilk
+*.exe
+*.dll
