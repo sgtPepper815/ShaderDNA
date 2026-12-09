@@ -27,6 +27,7 @@ The project brings together computer graphics, evolutionary computation, and gen
 - Genetic crossover between shader genomes
 - Adjustable mutation rate and strength
 - Multiple evolutionary generations
+- Interactive selection of favorite patterns for breeding
 - Animated procedural patterns
 - Six parent shader previews
 - Dedicated offspring shader viewport
@@ -58,7 +59,9 @@ The generation process consists of the following steps:
 
 Each gene of an offspring can also mutate. The mutation rate is the chance per gene, the mutation strength limits how far a gene can shift within its range.
 
-With **New generation**, the current offspring becomes the first parent, the other five parents are bred from the previous population, and a new offspring is created.
+Click any pattern, including the offspring, to mark it as a favorite. **New generation** then breeds all six new parents only from your favorites, and a new offspring is created from them. The selection is cleared afterwards.
+
+Without favorites, the current offspring becomes the first parent and the other five parents are bred from the whole previous population.
 
 ## Technology Stack
 
@@ -174,7 +177,7 @@ Potential future improvements:
 - [x] Multiple shader viewports
 - [x] Dear ImGui integration
 - [x] Functional genetic mutation
-- [ ] Interactive parent selection
+- [x] Interactive parent selection
 - [x] Multiple evolutionary generations
 - [x] Adjustable mutation rate and strength
 - [ ] Interactive gene editing

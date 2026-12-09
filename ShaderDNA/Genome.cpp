@@ -87,18 +87,34 @@ void Genome::startEvolution(Evolution& evolution)
 
 void Genome::advanceGeneration(Evolution& evolution)
 {
-	std::vector<DNA> next;
-	next.reserve(evolution.population.size());
-	next.push_back(evolution.child);
-
-	while (next.size() < evolution.population.size())
+	std::vector<DNA> breeders;
+	for (int i = 0; i < POPULATION_SIZE; i++)
 	{
-		next.push_back(createChild(&evolution.population,
+		if (evolution.parentSelected[i])
+			breeders.push_back(evolution.population[i]);
+	}
+	if (evolution.childSelected)
+		breeders.push_back(evolution.child);
+
+	std::vector<DNA> next;
+	next.reserve(POPULATION_SIZE);
+
+	if (breeders.empty())
+	{
+		breeders = evolution.population;
+		next.push_back(evolution.child);
+	}
+
+	while (next.size() < POPULATION_SIZE)
+	{
+		next.push_back(createChild(&breeders,
 			evolution.mutationRate, evolution.mutationStrength));
 	}
 
 	evolution.population = std::move(next);
 	evolution.child = createChild(&evolution.population,
 		evolution.mutationRate, evolution.mutationStrength);
+	evolution.parentSelected.fill(false);
+	evolution.childSelected = false;
 	++evolution.generation;
 }

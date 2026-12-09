@@ -1,4 +1,5 @@
 #pragma once
+#include <array>
 #include <vector>
 
 #include "DNA.h"
@@ -10,6 +11,10 @@ struct Evolution
 	std::vector<DNA> population;
 	DNA child;
 	int generation = 1;
+
+	// favorites chosen by the user, cleared after each generation
+	std::array<bool, POPULATION_SIZE> parentSelected{};
+	bool childSelected = false;
 
 	float mutationRate = 0.35f;     // chance per gene to mutate (0.0 - 1.0)
 	float mutationStrength = 0.15f; // max. shift as a fraction of the gene's range (0.15 = 15 %)
@@ -24,7 +29,9 @@ public:
 	// creates the first population and its child
 	static void startEvolution(Evolution& evolution);
 
-	// the current child becomes the first parent, the other parents are
-	// bred from the old population, then a new child is created
+	// with favorites: all new parents are bred only from the selected genomes
+	// without:        the current child becomes the first parent, the other
+	//                 parents are bred from the whole old population
+	// afterwards a new child is created from the new parents
 	static void advanceGeneration(Evolution& evolution);
 };

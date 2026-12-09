@@ -29,13 +29,14 @@ public:
 
 private:
 	static bool DrawAttributeWindow(std::array<float, 3>& bg, Evolution& evolution);
-	static void DrawMainViewport(const std::array<float, 3>& bg, const DNA& child,
+	static void DrawMainViewport(const std::array<float, 3>& bg, Evolution& evolution,
 		const ShaderProgram& shader, Framebuffer& target, GLuint VAO);
-	static void DrawSecondViewport(const std::array<float, 3>& bg, const std::vector<DNA>& population,
+	static void DrawSecondViewport(const std::array<float, 3>& bg, Evolution& evolution,
 		const ShaderProgram& shader, std::array<Framebuffer, POPULATION_SIZE>& targets, GLuint VAO);
 
 	// renders the DNA into the target and shows it in the remaining space of the current window
-	static void DrawShaderImage(const std::array<float, 3>& bg, const DNA& dna,
+	// a click on the image toggles the selection
+	static void DrawShaderImage(const std::array<float, 3>& bg, const DNA& dna, bool& selected,
 		const ShaderProgram& shader, Framebuffer& target, GLuint VAO);
 
 	void setupTheme();

@@ -1,6 +1,8 @@
 #include "GUI.h"
 #include "Paths.h"
 
+#include <algorithm>
+
 GUI::GUI(GLFWwindow* window)
 { 
     IMGUI_CHECKVERSION();
@@ -31,8 +33,8 @@ bool GUI::Draw(std::array<float, 3>& bg, Evolution& evolution,
 {
 	const bool newGeneration = DrawAttributeWindow(bg, evolution);
 
-	DrawMainViewport(bg, evolution.child, shader, framebuffers.offspring, VAO);
-	DrawSecondViewport(bg, evolution.population, shader, framebuffers.parents, VAO);
+	DrawMainViewport(bg, evolution, shader, framebuffers.offspring, VAO);
+	DrawSecondViewport(bg, evolution, shader, framebuffers.parents, VAO);
 
 	return newGeneration;
 }
@@ -81,7 +83,15 @@ bool GUI::DrawAttributeWindow(std::array<float, 3>& bg, Evolution& evolution)
 	PercentSlider("Mutation rate", evolution.mutationRate);
 	PercentSlider("Mutation strength", evolution.mutationStrength);
 
+	const auto favorites = std::count(evolution.parentSelected.begin(),
+		evolution.parentSelected.end(), true) + (evolution.childSelected ? 1 : 0);
+	ImGui::Text("Favorites: %d", static_cast<int>(favorites));
+
 	const bool newGeneration = ImGui::Button("New generation", ImVec2(-FLT_MIN, 0.0f));
+
+	ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+	ImGui::TextWrapped("Click patterns to breed only from your favorites.");
+	ImGui::PopStyleColor();
 
 	ImGui::Spacing();
 
@@ -105,7 +115,7 @@ bool GUI::DrawAttributeWindow(std::array<float, 3>& bg, Evolution& evolution)
 	return newGeneration;
 }
 
-void GUI::DrawShaderImage(const std::array<float, 3>& bg, const DNA& dna,
+void GUI::DrawShaderImage(const std::array<float, 3>& bg, const DNA& dna, bool& selected,
 	const ShaderProgram& shader, Framebuffer& target, GLuint VAO)
 {
 	const ImVec2 imageSize = ImGui::GetContentRegionAvail();
@@ -149,9 +159,30 @@ void GUI::DrawShaderImage(const std::array<float, 3>& bg, const DNA& dna,
 	// display framebuffer texture in ImGui
 	ImGui::Image((ImTextureID)(intptr_t)target.texture, imageSize,
 		ImVec2(0, 1), ImVec2(1, 0));
+
+	if (ImGui::IsItemClicked())
+		selected = !selected;
+
+	const bool hovered = ImGui::IsItemHovered();
+	if (hovered)
+		ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+
+	if (selected || hovered)
+	{
+		// white frame on a dark one, so it is visible on every pattern
+		const ImVec2 min = ImGui::GetItemRectMin();
+		const ImVec2 max = ImGui::GetItemRectMax();
+		const float alpha = selected ? 1.0f : 0.4f;
+		ImDrawList* drawList = ImGui::GetWindowDrawList();
+
+		drawList->AddRect(ImVec2(min.x + 3, min.y + 3), ImVec2(max.x - 3, max.y - 3),
+			ImGui::GetColorU32(ImVec4(0.0f, 0.0f, 0.0f, alpha)), 0.0f, 0, 6.0f);
+		drawList->AddRect(ImVec2(min.x + 2, min.y + 2), ImVec2(max.x - 2, max.y - 2),
+			ImGui::GetColorU32(ImVec4(1.0f, 1.0f, 1.0f, alpha)), 0.0f, 0, 3.0f);
+	}
 }
 
-void GUI::DrawMainViewport(const std::array<float, 3>& bg, const DNA& child,
+void GUI::DrawMainViewport(const std::array<float, 3>& bg, Evolution& evolution,
 	const ShaderProgram& shader, Framebuffer& target, GLuint VAO)
 {
 	const ImGuiViewport* vp = ImGui::GetMainViewport();
@@ -168,12 +199,12 @@ void GUI::DrawMainViewport(const std::array<float, 3>& bg, const DNA& child,
 		vp->WorkSize.x - settingsWidth, vp->WorkSize.y * 0.5f));
 
 	if (ImGui::Begin("Main Viewport", nullptr, flags))
-		DrawShaderImage(bg, child, shader, target, VAO);
+		DrawShaderImage(bg, evolution.child, evolution.childSelected, shader, target, VAO);
 
 	ImGui::End();
 }
 
-void GUI::DrawSecondViewport(const std::array<float, 3>& bg, const std::vector<DNA>& population,
+void GUI::DrawSecondViewport(const std::array<float, 3>& bg, Evolution& evolution,
 	const ShaderProgram& shader, std::array<Framebuffer, POPULATION_SIZE>& targets, GLuint VAO)
 {
 	const ImGuiViewport* vp = ImGui::GetMainViewport();
@@ -219,7 +250,7 @@ void GUI::DrawSecondViewport(const std::array<float, 3>& bg, const std::vector<D
 		ImGui::PushID(i);
 
 		if (ImGui::BeginChild("Shader", ImVec2(childWidth, childHeight), ImGuiChildFlags_Borders))
-			DrawShaderImage(bg, population[i], shader, targets[i], VAO);
+			DrawShaderImage(bg, evolution.population[i], evolution.parentSelected[i], shader, targets[i], VAO);
 
 		ImGui::EndChild();
 		ImGui::PopID();
