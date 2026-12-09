@@ -13,3 +13,20 @@ project ("ShaderDNA")
 
 # Schließen Sie Unterprojekte ein.
 add_subdirectory ("ShaderDNA")
+
+option(ENABLE_CLANG_TIDY "Run clang-tidy while building" ON)
+
+if(ENABLE_CLANG_TIDY)
+    find_program(CLANG_TIDY_EXE
+        NAMES clang-tidy
+        HINTS
+            "$ENV{VCINSTALLDIR}/Tools/Llvm/x64/bin"
+            "$ENV{VCINSTALLDIR}/Tools/Llvm/bin"
+        REQUIRED)
+
+    # /EHsc: tells clang-tidy that exceptions are enabled (fixes the 'throw' error)
+       # /EHsc: tells clang-tidy that exceptions are enabled (fixes the 'throw' error)
+    # --config-file: use exactly this .clang-tidy, no searching
+    set_target_properties(ShaderDNA PROPERTIES
+        CXX_CLANG_TIDY "${CLANG_TIDY_EXE};--extra-arg=/EHsc;--config-file=${CMAKE_SOURCE_DIR}/.clang-tidy")
+endif()

@@ -1,10 +1,11 @@
-#include <glm/glm.hpp>
-#include <random>
 #include <algorithm>
 #include <ctime>
 #include <utility>
+#include <vector>
+#include <cstdlib>
 
 #include "Genome.h"
+#include "DNA.h"
 
 
 void Genome::generateDNAPopulation(int populationSize, std::vector<DNA>* population)
@@ -38,9 +39,9 @@ DNA Genome::createChild(std::vector<DNA>* population, float mutationRate, float 
 
 	// crossover: randomly select attributes from the population to create a child DNA
 	// choose for each attribute a random parent attribute from the population
-	for (int i = 0; i < 5; i++)
+	for (int& value : values)
 	{
-		values[i] = rand() % population->size();
+		value = rand() % static_cast<int>(population->size());
 	}
 
 	child.frequency = population->at(values[0]).frequency;
@@ -91,10 +92,14 @@ void Genome::advanceGeneration(Evolution& evolution)
 	for (int i = 0; i < POPULATION_SIZE; i++)
 	{
 		if (evolution.parentSelected[i])
+		{
 			breeders.push_back(evolution.population[i]);
+		}
 	}
 	if (evolution.childSelected)
+	{
 		breeders.push_back(evolution.child);
+	}
 
 	std::vector<DNA> next;
 	next.reserve(POPULATION_SIZE);

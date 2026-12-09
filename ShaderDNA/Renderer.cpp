@@ -2,6 +2,7 @@
 #define GLFW_EXPOSE_NATIVE_WIN32
 
 #include <iostream>
+#include <glad/glad.h>
 
 #include "Renderer.h"
 #include "Genome.h"
