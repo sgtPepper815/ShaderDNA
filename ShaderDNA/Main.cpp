@@ -1,4 +1,5 @@
 ﻿
+#include <exception>
 #include <iostream>
 
 #include "Renderer.h"
@@ -7,7 +8,18 @@ int main()
 {
 	Renderer mRenderer;
 
-	mRenderer.init();
-	mRenderer.run();
+	try
+	{
+		mRenderer.init();
+		mRenderer.run();
+	}
+	catch (const std::exception& error)
+	{
+		std::cerr << "Fatal error: " << error.what() << std::endl;
+		mRenderer.cleanup();
+		return 1;
+	}
+
 	mRenderer.cleanup();
+	return 0;
 }

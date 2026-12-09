@@ -3,12 +3,9 @@
 
 struct DNA
 {
-	glm::vec2 resolution;
-	float time;
-
-	float frequency;
-	float distortion;
-	float speed;
-	glm::vec3 colorA;
-	glm::vec3 colorB;
+	float frequency = 6.0f;
+	float distortion = 0.5f;
+	float speed = 0.0f;
+	glm::vec3 colorA{ 0.0f };
+	glm::vec3 colorB{ 0.0f };
 };

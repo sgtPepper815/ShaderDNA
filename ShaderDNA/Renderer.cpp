@@ -50,11 +50,15 @@ void Renderer::init()
 
 	if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
 	{
-		sglfwDestroyWindow(mWindow);
+		glfwDestroyWindow(mWindow);
 		mWindow = nullptr;
 		glfwTerminate();
 		throw std::runtime_error("Failed to initialize GLAD");
 	}
+
+	// must be set before the GUI is created: ImGui installs its own key callback
+	// and chains to this one, setting it afterwards would disable ImGui's keyboard input
+	glfwSetKeyCallback(mWindow, processInput);
 
 	gui = std::make_unique<GUI>(mWindow);
 
@@ -64,8 +68,6 @@ void Renderer::init()
 		{
 			glViewport(0, 0, width, height);
 		});
-	
-	glfwSetKeyCallback(mWindow, processInput);
 
 	setupShaderAndGeometry();
 
@@ -99,21 +101,15 @@ void Renderer::setupShaderAndGeometry()
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
 	glBindVertexArray(0);
 
-	try
-	{
-		// loads shader.vert and shader.frag
-		shaders.mainShader = ShaderLoader::load("shader");
-		shaders.parentShader_1 = ShaderLoader::load("shader");
-		shaders.parentShader_2 = ShaderLoader::load("shader");
-		shaders.parentShader_3 = ShaderLoader::load("shader");
-		shaders.parentShader_4 = ShaderLoader::load("shader");
-		shaders.parentShader_5 = ShaderLoader::load("shader");
-		shaders.parentShader_6 = ShaderLoader::load("shader");
-	}
-	catch (const std::exception& error)
-	{
-		std::cerr << error.what() << '\n';
-	}
+	// loads shader.vert and shader.frag
+	// throws on failure, handled in main()
+	shaders.mainShader = ShaderLoader::load("shader");
+	shaders.parentShader_1 = ShaderLoader::load("shader");
+	shaders.parentShader_2 = ShaderLoader::load("shader");
+	shaders.parentShader_3 = ShaderLoader::load("shader");
+	shaders.parentShader_4 = ShaderLoader::load("shader");
+	shaders.parentShader_5 = ShaderLoader::load("shader");
+	shaders.parentShader_6 = ShaderLoader::load("shader");
 
 	Genome::generateDNAPopulation(POPULATION_SIZE, &population);
 
@@ -201,7 +197,8 @@ void Renderer::cleanup()
 
 void Renderer::processInput(GLFWwindow* window, int key, int scancode, int action, int mods)
 {
-	if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
+	// while a text field is active, ESC only cancels the input
+	if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS && !ImGui::GetIO().WantTextInput)
 	{
 		glfwSetWindowShouldClose(window, true);
 	}

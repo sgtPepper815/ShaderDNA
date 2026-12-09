@@ -73,27 +73,51 @@ Mutation is currently under development and is intended to introduce additional 
 
 ### Requirements
 
-- Windows
-- Visual Studio with Desktop Development with C++
-- C++ compatible compiler
-- CMake 3.24 or newer
-- Ninja
-- Git
-- OpenGL 3.3 compatible GPU
-- Internet connection for initial dependency downloads
+- Windows and a GPU with OpenGL 3.3 support
+- [Git](https://git-scm.com/downloads)
+- [Visual Studio](https://visualstudio.microsoft.com/downloads/) with the **Desktop development with C++** workload. Keep the **C++ CMake tools for Windows** component selected: it provides CMake and Ninja.
+- CMake 3.24 or newer, if you use your own installation instead
+- Internet connection for the first build
 
-### Build
+You do not need to install any libraries. CMake downloads GLFW, GLM, and Dear ImGui automatically, and GLAD is included in the repository.
 
-Open the repository folder in Visual Studio and select the `x64-release` or `x64-debug` CMake preset.
+### 1. Clone the repository
 
-Alternatively, run the following commands from a Visual Studio developer environment:
-
-```bash
-cmake --preset x64-release
-cmake --build out/build/x64-release
+```bat
+git clone https://github.com/sgtPepper815/ShaderDNA.git
+cd ShaderDNA
 ```
 
-GLFW, GLM, and Dear ImGui are automatically downloaded using CMake FetchContent. GLAD is included in the repository.
+### 2. Build and run
+
+**Option A: Visual Studio**
+
+1. Choose **File > Open > Folder** and select the cloned `ShaderDNA` folder (the one containing `CMakePresets.json`).
+2. Select the **x64 Release** preset in the toolbar and wait until CMake has finished configuring. The first time takes longer because the libraries are downloaded.
+3. Select `ShaderDNA.exe` as the startup item and press `Ctrl+F5`.
+
+**Option B: Command line**
+
+Open the **x64 Native Tools Command Prompt for VS** from the Start menu. A normal terminal does not find the compiler. Then run these commands in the cloned folder:
+
+```bat
+cmake --preset x64-release
+cmake --build out/build/x64-release
+out\build\x64-release\ShaderDNA\ShaderDNA.exe
+```
+
+For a debug build, replace `x64-release` with `x64-debug`.
+
+### Troubleshooting
+
+| Problem | Solution |
+|---|---|
+| `cl.exe` is not found | Use the **x64 Native Tools Command Prompt for VS** |
+| `cmake` or Ninja is not found | Install **C++ CMake tools for Windows** in the Visual Studio Installer |
+| Downloading the libraries fails | Check that Git is installed and GitHub is reachable |
+| `Failed to open shader file` | Keep the `shader/` folder next to `ShaderDNA.exe` |
+| Shader changes have no effect | Build again: the build copies `shader/` and `assets/` next to the executable |
+| CMake still fails after fixing the cause | Delete the `out/` folder and configure again |
 
 ### Usage
 
@@ -125,7 +149,8 @@ ShaderDNA/
     ├── Framebuffer.h
     ├── ShaderLoader.h
     ├── Shaders.h
-    ├── utils.h
+    ├── Paths.cpp
+    ├── Paths.h
     ├── shader/
     │   ├── shader.vert
     │   └── shader.frag

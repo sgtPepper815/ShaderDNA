@@ -8,6 +8,10 @@
 #include <stdexcept>
 #include <string>
 
+#include "Paths.h"
+
+// Error messages only contain the file name: path::string() throws
+// if the directory has characters outside the system code page.
 namespace ShaderLoader
 {
     inline std::string readFile(const std::filesystem::path& path)
@@ -17,7 +21,7 @@ namespace ShaderLoader
         if (!file.is_open())
             throw std::runtime_error(
                 "Failed to open shader file: "
-                + path.string()
+                + path.filename().string()
             );
 
         std::ostringstream content;
@@ -25,7 +29,7 @@ namespace ShaderLoader
 
         if (file.bad())
             throw std::runtime_error(
-                "Failed to read file: " + path.string()
+                "Failed to read file: " + path.filename().string()
             );
 
         return content.str();
@@ -61,7 +65,7 @@ namespace ShaderLoader
 
             throw std::runtime_error(
                 "Shader compilation failed: "
-                + path.string() + "\n" + log
+                + path.filename().string() + "\n" + log
             );
         }
 
@@ -70,7 +74,7 @@ namespace ShaderLoader
 
     inline GLuint load(const std::string& name)
     {
-        const std::filesystem::path directory = SHADER_DIRECTORY;
+        const std::filesystem::path directory = Paths::executableDirectory() / "shader";
 
         const auto vertexPath = directory / (name + ".vert");
         const auto fragmentPath = directory / (name + ".frag");

@@ -1,4 +1,5 @@
 #include "GUI.h"
+#include "Paths.h"
 
 GUI::GUI(GLFWwindow* window)
 { 
@@ -378,16 +379,25 @@ void GUI::setupTheme()
 
 void GUI::loadFont()
 {
-	std::filesystem::path fontPath =
-		std::filesystem::path(FONT_DIRECTORY) /
-		"Inter-4.1/InterVariable.ttf";
+	const std::filesystem::path fontPath =
+		Paths::executableDirectory() / "assets/fonts/Inter-4.1/InterVariable.ttf";
 
-	std::cout << fontPath << std::endl;
+	// ImGui asserts on missing files in debug builds, so check first
+	// and fall back to the built-in font
+	std::error_code error;
+	if (!std::filesystem::exists(fontPath, error))
+	{
+		std::cerr << "Font file not found, using default font.\n";
+		return;
+	}
 
 	ImGuiIO& io = ImGui::GetIO();
 
+	// ImGui expects UTF-8 paths
+	const std::u8string utf8Path = fontPath.u8string();
+
 	ImFont* font = io.Fonts->AddFontFromFileTTF(
-		fontPath.string().c_str(),
+		reinterpret_cast<const char*>(utf8Path.c_str()),
 		17.0f
 	);
 

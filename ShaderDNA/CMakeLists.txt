@@ -11,6 +11,8 @@ add_executable(ShaderDNA
     GUI.cpp
     Framebuffer.h
     Shaders.h
+    Paths.h
+    Paths.cpp
 )
 
 set_target_properties(ShaderDNA PROPERTIES
@@ -91,7 +93,17 @@ target_link_libraries(ShaderDNA PRIVATE
     dwmapi
 )
 
-target_compile_definitions(ShaderDNA PRIVATE
-    SHADER_DIRECTORY="${CMAKE_CURRENT_SOURCE_DIR}/shader"
-    FONT_DIRECTORY="${CMAKE_CURRENT_SOURCE_DIR}/assets/fonts"
+# Copy shaders and assets next to the executable. This is a separate target
+# instead of a POST_BUILD step, so edited shaders are copied without relinking.
+add_custom_target(ShaderDNA_Resources
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_CURRENT_SOURCE_DIR}/shader"
+        "$<TARGET_FILE_DIR:ShaderDNA>/shader"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_CURRENT_SOURCE_DIR}/assets"
+        "$<TARGET_FILE_DIR:ShaderDNA>/assets"
+    COMMENT "Copying shaders and assets"
+    VERBATIM
 )
+
+add_dependencies(ShaderDNA ShaderDNA_Resources)
