@@ -2,8 +2,8 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 #include <GLFW/glfw3native.h>
-#include <vector>
 #include <array>
+#include <memory>
 
 #include "ShaderLoader.h"
 #include "Genome.h"
@@ -23,27 +23,21 @@ public:
 
 	static void processInput(GLFWwindow* window, int key, int scancode, int action, int mods);
 
-	QuadVertices createScreenQuad(int size, int screen_width, int screen_height);
+	QuadVertices createScreenQuad(int size);
 
 	unsigned int VBO = 0, VAO = 0, EBO = 0;
-
-	Shaders shaders;
-
-	std::vector<DNA> population;
-	void UploadGenomeToShader(GLuint program, const DNA& dna);
 
 private:
 	GLFWwindow* mWindow = nullptr;
 	std::unique_ptr<GUI> gui = nullptr;
-	void setupShaderAndGeometry();
-	void SetResolutionAndTimeUniforms(int width, int height);
+
+	ShaderProgram shader;
+	Evolution evolution;
+	Framebuffers framebuffers;
 
 	std::array<float, 3> background = { 0.12f, 0.18f, 0.25f };
-	int clicks = 0;
 
-	fbos framebuffers;
-	void createMainViewFrameBuffer();
-	void createSecondViewFrameBuffer();
-
-
+	void setupShaderAndGeometry();
+	static void createFramebuffer(Framebuffer& target);
+	static void deleteFramebuffer(Framebuffer& target);
 };

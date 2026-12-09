@@ -26,17 +26,15 @@ void GUI::beginFrame()
     ImGui::NewFrame();
 }
 
-void GUI::Draw(std::array<float, 3>& bg, Shaders &shaders, fbos &framebuffers, unsigned int VAO)
+bool GUI::Draw(std::array<float, 3>& bg, Evolution& evolution,
+	const ShaderProgram& shader, Framebuffers& framebuffers, GLuint VAO)
 {
-    DrawAttributeWindow(bg);
-	DrawMainViewport(bg, shaders.mainShader, 
-		framebuffers.mainView.width, 
-		framebuffers.mainView.height, 
-		framebuffers.mainView.texture,
-		framebuffers.mainView.fbo,
-		VAO);
+	const bool newGeneration = DrawAttributeWindow(bg, evolution);
 
-	DrawSecondViewport(bg, shaders, framebuffers, VAO);
+	DrawMainViewport(bg, evolution.child, shader, framebuffers.offspring, VAO);
+	DrawSecondViewport(bg, evolution.population, shader, framebuffers.parents, VAO);
+
+	return newGeneration;
 }
 
 void GUI::Render()
@@ -45,55 +43,56 @@ void GUI::Render()
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 }
 
-void GUI::DrawToTexture(GLint fboTexture)
+// slider for a value between 0 and 1, displayed as 0 % - 100 %
+// the label is placed above because the settings window is narrow
+static void PercentSlider(const char* label, float& value)
 {
-    ImVec2 size = ImGui::GetContentRegionAvail();
+	ImGui::PushID(label);
+	ImGui::TextUnformatted(label);
+	ImGui::SetNextItemWidth(-FLT_MIN);
+
+	float percent = value * 100.0f;
+	if (ImGui::SliderFloat("##value", &percent, 0.0f, 100.0f, "%.0f %%", ImGuiSliderFlags_AlwaysClamp))
+		value = percent / 100.0f;
+
+	ImGui::PopID();
 }
 
-void GUI::DrawAttributeWindow(std::array<float, 3> &bg)
+bool GUI::DrawAttributeWindow(std::array<float, 3>& bg, Evolution& evolution)
 {
-	ImGuiViewport* vp = ImGui::GetMainViewport();
+	const ImGuiViewport* vp = ImGui::GetMainViewport();
 
-	ImVec2 pos = vp->WorkPos;
-	ImVec2 size = vp->WorkSize;
-
-	float settingsWidth = size.x * 0.25f;
-	float viewportWidth = size.x - settingsWidth;
-
-	ImGuiWindowFlags flags =
+	const ImGuiWindowFlags flags =
 		ImGuiWindowFlags_NoMove |
 		ImGuiWindowFlags_NoResize |
 		ImGuiWindowFlags_NoCollapse;
 
 	// SETTINGS VIEWPORT
-	ImGui::SetNextWindowPos({ pos.x, pos.y });
-	ImGui::SetNextWindowSize(
-		ImVec2(settingsWidth, size.y)
-	);
+	ImGui::SetNextWindowPos(vp->WorkPos);
+	ImGui::SetNextWindowSize(ImVec2(vp->WorkSize.x * 0.25f, vp->WorkSize.y));
 
-    ImGui::Begin("Settings", nullptr, flags);
+	ImGui::Begin("Settings", nullptr, flags);
 
-    ImGui::ColorEdit3("Background", bg.data());
-
-    if (ImGui::Button("Click me!"))
-        ++clicks;
-
-    ImGui::Text("Clicks: %d", clicks);
-    ImGui::Text("FPS: %.1f", ImGui::GetIO().Framerate);
-
-	ImGui::SetNextWindowPos(ImVec2(pos.x, pos.y));
-	ImGui::SetNextWindowSize(ImVec2(settingsWidth, size.y));
-
-	// SHADER
-	ImGui::TextDisabled("SHADER");
+	// EVOLUTION
+	ImGui::TextDisabled("EVOLUTION");
 	ImGui::Separator();
+
+	ImGui::Text("Generation: %d", evolution.generation);
+	PercentSlider("Mutation rate", evolution.mutationRate);
+	PercentSlider("Mutation strength", evolution.mutationStrength);
+
+	const bool newGeneration = ImGui::Button("New generation", ImVec2(-FLT_MIN, 0.0f));
+
 	ImGui::Spacing();
 
-	//ImGui::SliderFloat("Speed", &speed, 0.0f, 5.0f);
-	//ImGui::SliderFloat("Intensity", &intensity, 0.0f, 2.0f);
+	// BACKGROUND
+	ImGui::TextDisabled("BACKGROUND");
+	ImGui::Separator();
+
+	ImGui::SetNextItemWidth(-FLT_MIN);
+	ImGui::ColorEdit3("##Background", bg.data());
 
 	ImGui::Spacing();
-	ImGui::Separator();
 
 	// PERFORMANCE
 	ImGui::TextDisabled("PERFORMANCE");
@@ -101,206 +100,132 @@ void GUI::DrawAttributeWindow(std::array<float, 3> &bg)
 
 	ImGui::Text("FPS: %.1f", ImGui::GetIO().Framerate);
 
-    ImGui::End();
+	ImGui::End();
+
+	return newGeneration;
 }
 
-void GUI::DrawMainViewport(std::array<float, 3> &bg, GLuint &shader, 
-	int &fboWidth, int &fboHeight, GLuint &fboTexture, GLuint &fbo, unsigned int &VAO)
+void GUI::DrawShaderImage(const std::array<float, 3>& bg, const DNA& dna,
+	const ShaderProgram& shader, Framebuffer& target, GLuint VAO)
 {
-	ImGuiViewport* vp = ImGui::GetMainViewport();
+	const ImVec2 imageSize = ImGui::GetContentRegionAvail();
+	const int width = static_cast<int>(imageSize.x);
+	const int height = static_cast<int>(imageSize.y);
 
-	ImVec2 pos = vp->WorkPos;
-	ImVec2 size = vp->WorkSize;
+	if (width <= 0 || height <= 0)
+		return;
 
-	float settingsWidth = size.x * 0.25f;
-	float secondViewportHeight = size.y * 0.50f;
-	float viewportWidth = size.x - settingsWidth;
+	if (target.width != width || target.height != height)
+	{
+		target.width = width;
+		target.height = height;
 
-	ImGuiWindowFlags flags =
+		glBindTexture(GL_TEXTURE_2D, target.texture);
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8,
+			width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+	}
+
+	// render in the own framebuffer instead of the default framebuffer
+	glBindFramebuffer(GL_FRAMEBUFFER, target.fbo);
+	glViewport(0, 0, width, height);
+	glClearColor(bg[0], bg[1], bg[2], 1.0f);
+	glClear(GL_COLOR_BUFFER_BIT);
+
+	glUseProgram(shader.id);
+	glUniform2f(shader.resolution, static_cast<float>(width), static_cast<float>(height));
+	glUniform1f(shader.time, static_cast<float>(glfwGetTime()));
+	glUniform1f(shader.frequency, dna.frequency);
+	glUniform1f(shader.distortion, dna.distortion);
+	glUniform1f(shader.speed, dna.speed);
+	glUniform3f(shader.colorA, dna.colorA.r, dna.colorA.g, dna.colorA.b);
+	glUniform3f(shader.colorB, dna.colorB.r, dna.colorB.g, dna.colorB.b);
+
+	glBindVertexArray(VAO);
+	glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr);
+
+	// back to the default framebuffer
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+	// display framebuffer texture in ImGui
+	ImGui::Image((ImTextureID)(intptr_t)target.texture, imageSize,
+		ImVec2(0, 1), ImVec2(1, 0));
+}
+
+void GUI::DrawMainViewport(const std::array<float, 3>& bg, const DNA& child,
+	const ShaderProgram& shader, Framebuffer& target, GLuint VAO)
+{
+	const ImGuiViewport* vp = ImGui::GetMainViewport();
+
+	const float settingsWidth = vp->WorkSize.x * 0.25f;
+
+	const ImGuiWindowFlags flags =
 		ImGuiWindowFlags_NoMove |
 		ImGuiWindowFlags_NoResize |
 		ImGuiWindowFlags_NoCollapse;
 
-	// MAIN VIEWPORT
-	ImGui::SetNextWindowPos({ pos.x + settingsWidth, pos.y });
-	ImGui::SetNextWindowSize(
-		ImVec2(viewportWidth, size.y - secondViewportHeight)
-	);
+	ImGui::SetNextWindowPos(ImVec2(vp->WorkPos.x + settingsWidth, vp->WorkPos.y));
+	ImGui::SetNextWindowSize(ImVec2(
+		vp->WorkSize.x - settingsWidth, vp->WorkSize.y * 0.5f));
 
-	ImGui::Begin("Main Viewport", nullptr, flags);
+	if (ImGui::Begin("Main Viewport", nullptr, flags))
+		DrawShaderImage(bg, child, shader, target, VAO);
 
-	ImVec2 viewportSize = ImGui::GetContentRegionAvail();
+	ImGui::End();
+}
 
-	int renderWidth = static_cast<int>(viewportSize.x);
-	int renderHeight = static_cast<int>(viewportSize.y);
+void GUI::DrawSecondViewport(const std::array<float, 3>& bg, const std::vector<DNA>& population,
+	const ShaderProgram& shader, std::array<Framebuffer, POPULATION_SIZE>& targets, GLuint VAO)
+{
+	const ImGuiViewport* vp = ImGui::GetMainViewport();
 
-	if (renderWidth > 0 && renderHeight > 0)
+	const float settingsWidth = vp->WorkSize.x * 0.25f;
+	const float viewportHeight = vp->WorkSize.y * 0.5f;
+
+	ImGui::SetNextWindowPos(ImVec2(
+		vp->WorkPos.x + settingsWidth, vp->WorkPos.y + viewportHeight));
+	ImGui::SetNextWindowSize(ImVec2(
+		vp->WorkSize.x - settingsWidth, viewportHeight));
+
+	const ImGuiWindowFlags flags =
+		ImGuiWindowFlags_NoMove |
+		ImGuiWindowFlags_NoResize |
+		ImGuiWindowFlags_NoCollapse;
+
+	if (!ImGui::Begin("Shader View", nullptr, flags))
 	{
-		if (renderWidth != fboWidth || renderHeight != fboHeight)
-		{
-			fboWidth = renderWidth;
-			fboHeight = renderHeight;
+		ImGui::End();
+		return;
+	}
 
-			glBindTexture(GL_TEXTURE_2D, fboTexture);
+	constexpr int columns = 3;
+	constexpr int rows = (POPULATION_SIZE + columns - 1) / columns;
 
-			glTexImage2D(
-				GL_TEXTURE_2D, 0, GL_RGBA8,
-				fboWidth, fboHeight, 0,
-				GL_RGBA, GL_UNSIGNED_BYTE, nullptr
-			);
-		}
+	const ImVec2 available = ImGui::GetContentRegionAvail();
+	const ImVec2 spacing = ImGui::GetStyle().ItemSpacing;
+	const float childWidth = (available.x - (columns - 1) * spacing.x) / columns;
+	const float childHeight = (available.y - (rows - 1) * spacing.y) / rows;
 
-		// BEGIN MAIN RENDERING
-		// render in the own framebuffer instead of the default framebuffer
-		glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+	if (childWidth <= 0.0f || childHeight <= 0.0f)
+	{
+		ImGui::End();
+		return;
+	}
 
-		glViewport(0, 0, fboWidth, fboHeight);
+	for (int i = 0; i < POPULATION_SIZE; ++i)
+	{
+		if (i % columns != 0)
+			ImGui::SameLine();
 
-		glClearColor(
-			bg[0],
-			bg[1],
-			bg[2],
-			1.0f
-		);
+		ImGui::PushID(i);
 
-		glClear(GL_COLOR_BUFFER_BIT);
+		if (ImGui::BeginChild("Shader", ImVec2(childWidth, childHeight), ImGuiChildFlags_Borders))
+			DrawShaderImage(bg, population[i], shader, targets[i], VAO);
 
-		glUseProgram(shader);
-
-		glUniform2f(
-			glGetUniformLocation(shader, "uResolution"),
-			static_cast<float>(fboWidth),
-			static_cast<float>(fboHeight)
-		);
-
-		glUniform1f(
-			glGetUniformLocation(shader, "uTime"),
-			static_cast<float>(glfwGetTime())
-		);
-
-		glBindVertexArray(VAO);
-		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
-
-		// back to the default framebuffer
-		glBindFramebuffer(GL_FRAMEBUFFER, 0);
-
-		// display framebuffer texture in ImGui
-		ImGui::Image(
-			(ImTextureID)(intptr_t)fboTexture,
-			viewportSize,
-			ImVec2(0, 1),
-			ImVec2(1, 0)
-		);
+		ImGui::EndChild();
+		ImGui::PopID();
 	}
 
 	ImGui::End();
-	// END IMGUI
-}
-
-void GUI::DrawSecondViewport(
-    std::array<float, 3>& bg, Shaders& shaders,
-    fbos& framebuffers, unsigned int& VAO)
-{
-
-    ImGuiViewport* vp = ImGui::GetMainViewport();
-
-    const float settingsWidth = vp->WorkSize.x * 0.25f;
-    const float viewportHeight = vp->WorkSize.y * 0.5f;
-
-    ImGui::SetNextWindowPos(ImVec2(
-        vp->WorkPos.x + settingsWidth, vp->WorkPos.y + viewportHeight));
-    ImGui::SetNextWindowSize(ImVec2(
-        vp->WorkSize.x - settingsWidth, viewportHeight));
-
-    const ImGuiWindowFlags flags = ImGuiWindowFlags_NoMove |
-        ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse;
-
-    if (!ImGui::Begin("Shader View", nullptr, flags))
-    {
-        ImGui::End();
-        return;
-    }
-
-    const ImVec2 available = ImGui::GetContentRegionAvail();
-    const ImVec2 spacing = ImGui::GetStyle().ItemSpacing;
-    const float childWidth = (available.x - 2.0f * spacing.x) / 3.0f;
-    const float childHeight = (available.y - spacing.y) / 2.0f;
-
-    if (childWidth <= 0.0f || childHeight <= 0.0f)
-    {
-        ImGui::End();
-        return;
-    }
-
-    const GLuint programs[] = {
-        shaders.parentShader_1, shaders.parentShader_2,
-        shaders.parentShader_3, shaders.parentShader_4,
-        shaders.parentShader_5, shaders.parentShader_6
-    };
-
-    Framebuffer* targets[] = {
-        &framebuffers.secondView, &framebuffers.thirdView,
-        &framebuffers.fourthView, &framebuffers.fifthView,
-        &framebuffers.sixthView, &framebuffers.seventhView
-    };
-
-    for (int i = 0; i < 6; ++i)
-    {
-        ImGui::PushID(i);
-
-        const bool visible = ImGui::BeginChild(
-            "Shader", ImVec2(childWidth, childHeight), ImGuiChildFlags_Borders);
-
-        const ImVec2 imageSize = ImGui::GetContentRegionAvail();
-
-        if (visible && imageSize.x >= 1.0f && imageSize.y >= 1.0f)
-        {
-            auto& target = *targets[i];
-            const GLuint program = programs[i];
-            const int width = static_cast<int>(imageSize.x);
-            const int height = static_cast<int>(imageSize.y);
-
-            if (program == 0 || target.fbo == 0 || target.texture == 0)
-            {
-                ImGui::Text("Parent %d: not initialized", i + 1);
-            }
-            else
-            {
-                if (target.width != width || target.height != height)
-                {
-                    target.width = width;
-                    target.height = height;
-                    glBindTexture(GL_TEXTURE_2D, target.texture);
-                    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8,
-                        width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
-                }
-
-                glBindFramebuffer(GL_FRAMEBUFFER, target.fbo);
-                glViewport(0, 0, width, height);
-                glClearColor(bg[0], bg[1], bg[2], 1.0f);
-                glClear(GL_COLOR_BUFFER_BIT);
-                glUseProgram(program);
-
-                glUniform2f(glGetUniformLocation(program, "uResolution"),
-                    static_cast<float>(width), static_cast<float>(height));
-
-                glUniform1f(glGetUniformLocation(program, "uTime"),
-                    static_cast<float>(glfwGetTime()));
-
-                glBindVertexArray(VAO);
-                glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr);
-                glBindFramebuffer(GL_FRAMEBUFFER, 0);
-
-                ImGui::Image((ImTextureID)(intptr_t)target.texture, imageSize,
-                    ImVec2(0, 1), ImVec2(1, 0));
-            }
-        }
-        ImGui::EndChild();
-        ImGui::PopID();
-        if (i % 3 != 2)
-            ImGui::SameLine();
-    }
-    ImGui::End();
 }
 
 void GUI::setupTheme()

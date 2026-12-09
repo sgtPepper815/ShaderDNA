@@ -7,6 +7,7 @@
 #include <imgui_internal.h>
 
 #include "Framebuffer.h"
+#include "Genome.h"
 #include "Shaders.h"
 
 #include <array>
@@ -20,23 +21,23 @@ public:
 	~GUI();
 
 	void beginFrame();
-	static void Draw(std::array<float, 3>& bg, Shaders &shaders, fbos &framebuffers, unsigned int VAO);
+
+	// returns true if the user requested a new generation
+	static bool Draw(std::array<float, 3>& bg, Evolution& evolution,
+		const ShaderProgram& shader, Framebuffers& framebuffers, GLuint VAO);
 	void Render();
 
-	void DrawToTexture(GLint fboTexture);
-
 private:
-	inline static int clicks = 0;
+	static bool DrawAttributeWindow(std::array<float, 3>& bg, Evolution& evolution);
+	static void DrawMainViewport(const std::array<float, 3>& bg, const DNA& child,
+		const ShaderProgram& shader, Framebuffer& target, GLuint VAO);
+	static void DrawSecondViewport(const std::array<float, 3>& bg, const std::vector<DNA>& population,
+		const ShaderProgram& shader, std::array<Framebuffer, POPULATION_SIZE>& targets, GLuint VAO);
 
-	static void DrawAttributeWindow(std::array<float, 3> &bg);
-	static void DrawMainViewport(std::array<float, 3> &bg, GLuint &shader, 
-		int &fboWidth, int &fboHeight, GLuint &fboTexture, GLuint &fbo, unsigned int &VAO);
-	static void DrawSecondViewport(std::array<float, 3> &bg, Shaders& shaders,
-		fbos &framebuffers, unsigned int& VAO);
+	// renders the DNA into the target and shows it in the remaining space of the current window
+	static void DrawShaderImage(const std::array<float, 3>& bg, const DNA& dna,
+		const ShaderProgram& shader, Framebuffer& target, GLuint VAO);
 
 	void setupTheme();
 	void loadFont();
-
-
-
 };

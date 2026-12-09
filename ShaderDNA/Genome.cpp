@@ -2,6 +2,7 @@
 #include <random>
 #include <algorithm>
 #include <ctime>
+#include <utility>
 
 #include "Genome.h"
 
@@ -72,4 +73,32 @@ DNA Genome::createChild(std::vector<DNA>* population, float mutationRate, float 
 
 	return child;
 
+}
+
+void Genome::startEvolution(Evolution& evolution)
+{
+	evolution.population.clear();
+	generateDNAPopulation(POPULATION_SIZE, &evolution.population);
+
+	evolution.child = createChild(&evolution.population,
+		evolution.mutationRate, evolution.mutationStrength);
+	evolution.generation = 1;
+}
+
+void Genome::advanceGeneration(Evolution& evolution)
+{
+	std::vector<DNA> next;
+	next.reserve(evolution.population.size());
+	next.push_back(evolution.child);
+
+	while (next.size() < evolution.population.size())
+	{
+		next.push_back(createChild(&evolution.population,
+			evolution.mutationRate, evolution.mutationStrength));
+	}
+
+	evolution.population = std::move(next);
+	evolution.child = createChild(&evolution.population,
+		evolution.mutationRate, evolution.mutationStrength);
+	++evolution.generation;
 }

@@ -25,6 +25,8 @@ The project brings together computer graphics, evolutionary computation, and gen
 - Real-time procedural shader rendering
 - Randomized shader DNA generation
 - Genetic crossover between shader genomes
+- Adjustable mutation rate and strength
+- Multiple evolutionary generations
 - Animated procedural patterns
 - Six parent shader previews
 - Dedicated offspring shader viewport
@@ -54,7 +56,9 @@ The generation process consists of the following steps:
 4. Upload the genome parameters to the GPU as shader uniforms.
 5. Render the parent shaders and their offspring in real time.
 
-Mutation is currently under development and is intended to introduce additional genetic variation.
+Each gene of an offspring can also mutate. The mutation rate is the chance per gene, the mutation strength limits how far a gene can shift within its range.
+
+With **New generation**, the current offspring becomes the first parent, the other five parents are bred from the previous population, and a new offspring is created.
 
 ## Technology Stack
 
@@ -125,7 +129,7 @@ Launch ShaderDNA to generate a randomized shader population and visualize the re
 
 The interface consists of three main sections:
 
-- **Settings:** Background color and performance information.
+- **Settings:** Mutation rate and strength, the **New generation** button, background color, and performance information.
 - **Main Viewport:** Real-time rendering of the generated offspring.
 - **Shader View:** Six parent shader previews.
 
@@ -169,10 +173,10 @@ Potential future improvements:
 - [x] Genetic crossover
 - [x] Multiple shader viewports
 - [x] Dear ImGui integration
-- [ ] Functional genetic mutation
+- [x] Functional genetic mutation
 - [ ] Interactive parent selection
-- [ ] Multiple evolutionary generations
-- [ ] Adjustable mutation rate and strength
+- [x] Multiple evolutionary generations
+- [x] Adjustable mutation rate and strength
 - [ ] Interactive gene editing
 - [ ] Additional procedural shader types
 - [ ] Genome saving and loading

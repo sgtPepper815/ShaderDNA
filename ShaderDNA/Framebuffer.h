@@ -1,6 +1,10 @@
 #pragma once
 #include <glad/glad.h>
 
+#include <array>
+
+#include "Genome.h"
+
 struct Framebuffer
 {
     GLuint fbo = 0;
@@ -10,13 +14,8 @@ struct Framebuffer
     int height = 600;
 };
 
-struct fbos
+struct Framebuffers
 {
-    Framebuffer mainView;
-    Framebuffer secondView;
-    Framebuffer thirdView;
-    Framebuffer fourthView;
-    Framebuffer fifthView;
-    Framebuffer sixthView;
-    Framebuffer seventhView;
+    Framebuffer offspring;
+    std::array<Framebuffer, POPULATION_SIZE> parents;
 };
