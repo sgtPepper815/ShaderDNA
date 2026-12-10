@@ -8,3 +8,6 @@ endif()
 project ("ShaderDNA")
 
 add_subdirectory ("ShaderDNA")
+
+enable_testing()
+add_subdirectory("tests")

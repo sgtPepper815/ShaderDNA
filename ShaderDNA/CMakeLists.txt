@@ -4,9 +4,6 @@ add_executable(ShaderDNA
     Renderer.h
     Renderer.cpp
     ShaderLoader.h
-    Genome.cpp
-    Genome.h
-    DNA.h
     GUI.h
     GUI.cpp
     Framebuffer.h
@@ -84,6 +81,16 @@ target_include_directories(glad PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/external/glad/include"
 )
 
+# Core logic, shared by the app and the tests
+add_library(ShaderDNACore STATIC Genome.cpp Genome.h DNA.h)
+target_include_directories(ShaderDNACore PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(ShaderDNACore PUBLIC glm::glm)
+set_target_properties(ShaderDNACore PROPERTIES
+    CXX_STANDARD 20
+    CXX_STANDARD_REQUIRED ON
+)
+
+
 target_link_libraries(ShaderDNA PRIVATE
     glfw
     glm::glm
@@ -91,6 +98,7 @@ target_link_libraries(ShaderDNA PRIVATE
     glad
     OpenGL::GL
     dwmapi
+    ShaderDNACore
 )
 
 # Copy shaders and assets next to the executable. This is a separate target

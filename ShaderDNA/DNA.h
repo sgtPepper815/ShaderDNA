@@ -14,6 +14,8 @@ inline constexpr GeneRange colorRange{ 0.0f, 1.0f };
 
 struct DNA
 {
+	bool operator==(const DNA&) const = default;
+
 	float frequency = frequencyRange.min;
 	float distortion = distortionRange.min;
 	float speed = speedRange.min;
