@@ -82,9 +82,9 @@ DNA Genome::createChild(std::vector<DNA>* population, float mutationRate, float 
 
 }
 
-void Genome::startEvolution(Evolution& evolution)
+void Genome::startEvolution(Evolution& evolution, unsigned int seed)
 {
-	evolution.seed = std::random_device{}();
+	evolution.seed = seed;
 	evolution.rng.seed(evolution.seed);
 
 	evolution.population.clear();
@@ -93,6 +93,8 @@ void Genome::startEvolution(Evolution& evolution)
 	evolution.child = createChild(&evolution.population,
 		evolution.mutationRate, evolution.mutationStrength, evolution.rng);
 	evolution.generation = 1;
+	evolution.parentSelected.fill(false);
+	evolution.childSelected = false;
 }
 
 void Genome::advanceGeneration(Evolution& evolution)

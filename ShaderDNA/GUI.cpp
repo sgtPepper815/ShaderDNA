@@ -2,6 +2,7 @@
 #include "Paths.h"
 
 #include <algorithm>
+#include <random>
 
 GUI::GUI(GLFWwindow* window)
 { 
@@ -81,6 +82,25 @@ bool GUI::DrawAttributeWindow(std::array<float, 3>& bg, Evolution& evolution)
 
 	ImGui::Text("Generation: %d", evolution.generation);
 	ImGui::Text("Seed: %u", evolution.seed);
+	const bool newSeed = ImGui::Button("Generate new seed", ImVec2(-FLT_MIN, 0.0f));
+
+	if (newSeed)
+	{
+		Genome::startEvolution(evolution, std::random_device{}());
+	}
+
+	static unsigned int seedInput = 0;
+	ImGui::SetNextItemWidth(-FLT_MIN);
+	ImGui::InputScalar("##seedInput", ImGuiDataType_U32, &seedInput);
+	const bool enteredSeed = ImGui::Button("Apply seed", ImVec2(-FLT_MIN, 0.0f));
+
+	if (enteredSeed)
+	{
+		Genome::startEvolution(evolution, seedInput);
+	}
+
+	ImGui::Separator();
+
 	PercentSlider("Mutation rate", evolution.mutationRate);
 	PercentSlider("Mutation strength", evolution.mutationStrength);
 
@@ -89,7 +109,6 @@ bool GUI::DrawAttributeWindow(std::array<float, 3>& bg, Evolution& evolution)
 	ImGui::Text("Favorites: %d", static_cast<int>(favorites));
 
 	const bool newGeneration = ImGui::Button("New generation", ImVec2(-FLT_MIN, 0.0f));
-
 	ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
 	ImGui::TextWrapped("Click patterns to breed only from your favorites.");
 	ImGui::PopStyleColor();

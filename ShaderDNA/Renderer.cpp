@@ -113,7 +113,7 @@ void Renderer::setupShaderAndGeometry()
 	shader.colorA = glGetUniformLocation(shader.id, "uColorA");
 	shader.colorB = glGetUniformLocation(shader.id, "uColorB");
 
-	Genome::startEvolution(evolution);
+	Genome::startEvolution(evolution, std::random_device{}());
 }
 
 

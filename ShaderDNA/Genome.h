@@ -32,7 +32,7 @@ public:
 	static DNA createChild(std::vector<DNA> *population, float mutationRate, float mutationStrength, std::mt19937& rng);
 
 	// creates the first population and its child
-	static void startEvolution(Evolution& evolution);
+	static void startEvolution(Evolution& evolution, unsigned int seed);
 
 	// with favorites: all new parents are bred only from the selected genomes
 	// without:        the current child becomes the first parent, the other
