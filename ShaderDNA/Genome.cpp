@@ -1,44 +1,41 @@
 #include <algorithm>
-#include <ctime>
 #include <utility>
 #include <vector>
-#include <cstdlib>
 
 #include "Genome.h"
 #include "DNA.h"
 
-static float randomFloat(float min, float max)
+static float randomFloat(float min, float max, std::mt19937& rng)
 {
-	return min + (static_cast<float>(rand()) / static_cast<float>(RAND_MAX)) * (max - min);
+	std::uniform_real_distribution<float> dist(min, max);
+	return dist(rng);
 }
 
-static float randomFloat(GeneRange range)
+static float randomFloat(GeneRange range, std::mt19937& rng)
 {
-	return randomFloat(range.min, range.max);
+	return randomFloat(range.min, range.max, rng);
 }
 
-void Genome::generateDNAPopulation(int populationSize, std::vector<DNA>* population)
+void Genome::generateDNAPopulation(int populationSize, std::vector<DNA>* population, std::mt19937& rng)
 {
-	std::srand(static_cast<unsigned int>(std::time(nullptr)));
-
 	for(int i = 0; i < populationSize; i++)
 	{ 
 		DNA dna;
-		dna.frequency = randomFloat(frequencyRange);
-		dna.distortion = randomFloat(distortionRange);
-		dna.speed = randomFloat(speedRange);
-		dna.colorA = glm::vec3(randomFloat(colorRange),
-			randomFloat(colorRange),
-			randomFloat(colorRange));
-		dna.colorB = glm::vec3(randomFloat(colorRange),
-			randomFloat(colorRange),
-			randomFloat(colorRange));
+		dna.frequency = randomFloat(frequencyRange, rng);
+		dna.distortion = randomFloat(distortionRange, rng);
+		dna.speed = randomFloat(speedRange, rng);
+		dna.colorA = glm::vec3(randomFloat(colorRange, rng),
+			randomFloat(colorRange, rng),
+			randomFloat(colorRange, rng));
+		dna.colorB = glm::vec3(randomFloat(colorRange, rng),
+			randomFloat(colorRange, rng),
+			randomFloat(colorRange, rng));
 
 		population->push_back(dna);
 	}
 }
 
-DNA Genome::createChild(std::vector<DNA>* population, float mutationRate, float mutationStrength)
+DNA Genome::createChild(std::vector<DNA>* population, float mutationRate, float mutationStrength, std::mt19937& rng)
 {
 	constexpr int num_values = 5;
 	int values[num_values];
@@ -46,9 +43,10 @@ DNA Genome::createChild(std::vector<DNA>* population, float mutationRate, float 
 
 	// crossover: randomly select attributes from the population to create a child DNA
 	// choose for each attribute a random parent attribute from the population
+	std::uniform_int_distribution<int> dist(0, static_cast<int>(population->size()) - 1);
 	for (int& value : values)
 	{
-		value = rand() % static_cast<int>(population->size());
+		value = dist(rng);
 	}
 
 	child.frequency = population->at(values[0]).frequency;
@@ -58,11 +56,12 @@ DNA Genome::createChild(std::vector<DNA>* population, float mutationRate, float 
 	child.colorB = population->at(values[4]).colorB;
 
 	// mutation
+	std::bernoulli_distribution mutationDist(mutationRate);
 	auto mutate = [&](float& gene, float min, float max)
 		{
-			if (static_cast<double>(rand()) / (static_cast<double>(RAND_MAX) + 1.0) < mutationRate)
+			if (mutationDist(rng))
 			{
-				const float offset = randomFloat(-1.0f, 1.0f);
+				const float offset = randomFloat(-1.0f, 1.0f, rng);
 				gene = std::clamp(gene + offset * mutationStrength * (max - min), min, max);
 			}
 		};
@@ -85,11 +84,14 @@ DNA Genome::createChild(std::vector<DNA>* population, float mutationRate, float 
 
 void Genome::startEvolution(Evolution& evolution)
 {
+	evolution.seed = std::random_device{}();
+	evolution.rng.seed(evolution.seed);
+
 	evolution.population.clear();
-	generateDNAPopulation(POPULATION_SIZE, &evolution.population);
+	generateDNAPopulation(POPULATION_SIZE, &evolution.population, evolution.rng);
 
 	evolution.child = createChild(&evolution.population,
-		evolution.mutationRate, evolution.mutationStrength);
+		evolution.mutationRate, evolution.mutationStrength, evolution.rng);
 	evolution.generation = 1;
 }
 
@@ -120,12 +122,12 @@ void Genome::advanceGeneration(Evolution& evolution)
 	while (next.size() < POPULATION_SIZE)
 	{
 		next.push_back(createChild(&breeders,
-			evolution.mutationRate, evolution.mutationStrength));
+			evolution.mutationRate, evolution.mutationStrength, evolution.rng));
 	}
 
 	evolution.population = std::move(next);
 	evolution.child = createChild(&evolution.population,
-		evolution.mutationRate, evolution.mutationStrength);
+		evolution.mutationRate, evolution.mutationStrength, evolution.rng);
 	evolution.parentSelected.fill(false);
 	evolution.childSelected = false;
 	++evolution.generation;

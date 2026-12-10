@@ -80,6 +80,7 @@ bool GUI::DrawAttributeWindow(std::array<float, 3>& bg, Evolution& evolution)
 	ImGui::Separator();
 
 	ImGui::Text("Generation: %d", evolution.generation);
+	ImGui::Text("Seed: %u", evolution.seed);
 	PercentSlider("Mutation rate", evolution.mutationRate);
 	PercentSlider("Mutation strength", evolution.mutationStrength);
 
