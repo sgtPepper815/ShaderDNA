@@ -1,11 +1,22 @@
 #pragma once
 #include <glm/glm.hpp>
 
+struct GeneRange
+{
+	float min;
+	float max;
+};
+
+inline constexpr GeneRange frequencyRange{ 6.0f, 18.0f };
+inline constexpr GeneRange distortionRange{ 0.5f, 3.5f };
+inline constexpr GeneRange speedRange{ 0.0f, 7.0f };
+inline constexpr GeneRange colorRange{ 0.0f, 1.0f };
+
 struct DNA
 {
-	float frequency = 6.0f;
-	float distortion = 0.5f;
-	float speed = 0.0f;
-	glm::vec3 colorA{ 0.0f };
-	glm::vec3 colorB{ 0.0f };
+	float frequency = frequencyRange.min;
+	float distortion = distortionRange.min;
+	float speed = speedRange.min;
+	glm::vec3 colorA{ colorRange.min };
+	glm::vec3 colorB{ colorRange.min };
 };

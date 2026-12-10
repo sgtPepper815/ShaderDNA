@@ -10,8 +10,8 @@
 #include <dwmapi.h>
 #include <stdexcept>
 
-constexpr int WINDOW_WIDTH = 800;
-constexpr int WINDOW_HEIGHT = 600;
+constexpr int WINDOW_WIDTH = 1200;
+constexpr int WINDOW_HEIGHT = 800;
 
 void Renderer::init()
 {
@@ -23,6 +23,7 @@ void Renderer::init()
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
 	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+	glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
 
 	mWindow = glfwCreateWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "ShaderDNA", NULL, NULL);
 	if (mWindow == NULL)

@@ -95,15 +95,6 @@ bool GUI::DrawAttributeWindow(std::array<float, 3>& bg, Evolution& evolution)
 
 	ImGui::Spacing();
 
-	// BACKGROUND
-	ImGui::TextDisabled("BACKGROUND");
-	ImGui::Separator();
-
-	ImGui::SetNextItemWidth(-FLT_MIN);
-	ImGui::ColorEdit3("##Background", bg.data());
-
-	ImGui::Spacing();
-
 	// PERFORMANCE
 	ImGui::TextDisabled("PERFORMANCE");
 	ImGui::Separator();
