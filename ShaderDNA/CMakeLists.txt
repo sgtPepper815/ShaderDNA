@@ -97,9 +97,11 @@ target_link_libraries(ShaderDNA PRIVATE
     imgui
     glad
     OpenGL::GL
-    dwmapi
     ShaderDNACore
 )
+if(WIN32)
+    target_link_libraries(ShaderDNA PRIVATE dwmapi)
+endif()
 
 # Copy shaders and assets next to the executable. This is a separate target
 # instead of a POST_BUILD step, so edited shaders are copied without relinking.

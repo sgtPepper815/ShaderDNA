@@ -3,12 +3,16 @@
 #include <stdexcept>
 #include <string>
 
-#define WIN32_LEAN_AND_MEAN
-#define NOMINMAX
-#include <windows.h>
+#ifdef _WIN32
+	#define WIN32_LEAN_AND_MEAN
+	#define NOMINMAX
+	#include <windows.h>
+#endif
 
 static std::filesystem::path findExecutableDirectory()
 {
+
+#ifdef _WIN32
 	std::wstring buffer(MAX_PATH, L'\0');
 
 	while (true)
@@ -28,6 +32,9 @@ static std::filesystem::path findExecutableDirectory()
 		// path was truncated, retry with a larger buffer
 		buffer.resize(buffer.size() * 2);
 	}
+#else
+	return std::filesystem::read_symlink("/proc/self/exe").parent_path();
+#endif
 }
 
 const std::filesystem::path& Paths::executableDirectory()

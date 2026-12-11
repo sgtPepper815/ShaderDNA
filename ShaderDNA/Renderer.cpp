@@ -1,5 +1,4 @@
 
-#define GLFW_EXPOSE_NATIVE_WIN32
 
 #include <iostream>
 #include <glad/glad.h>
@@ -7,7 +6,12 @@
 #include "Renderer.h"
 #include "Genome.h"
 
-#include <dwmapi.h>
+#ifdef _WIN32
+	#define GLFW_EXPOSE_NATIVE_WIN32
+	#include <GLFW/glfw3native.h>
+	#include <dwmapi.h>
+#endif
+
 #include <stdexcept>
 
 constexpr int WINDOW_WIDTH = 1200;
@@ -32,6 +36,7 @@ void Renderer::init()
 		throw std::runtime_error("Failed to create GLFW window");
 	}
 
+#ifdef _WIN32
 	BOOL darkMode = TRUE;
 
 	HRESULT result = DwmSetWindowAttribute(
@@ -43,7 +48,7 @@ void Renderer::init()
 
 	if (FAILED(result))
 		std::cerr << "Could not load dark mode.\n";
-
+#endif
 	glfwMakeContextCurrent(mWindow);
 	glfwSwapInterval(1);
 

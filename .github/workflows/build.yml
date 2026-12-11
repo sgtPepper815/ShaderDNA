@@ -2,15 +2,27 @@ name: Build and Test
 on: [push, pull_request]
 jobs:
   build:
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            preset: x64-release
+          - os: ubuntu-latest
+            preset: linux-release
+    runs-on: ${{ matrix.os }}
     steps:
       - name: Get Code
         uses: actions/checkout@v4
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ninja-build libwayland-dev libxkbcommon-dev xorg-dev libgl1-mesa-dev
       - name: Compiler
+        if: runner.os == 'Windows'
         uses: ilammy/msvc-dev-cmd@v1
       - name: Configure
-        run: cmake --preset x64-release
+        run: cmake --preset ${{ matrix.preset }}
       - name: Build
-        run: cmake --build out/build/x64-release
+        run: cmake --build out/build/${{ matrix.preset }}
       - name: Tests
-        run: ctest --test-dir out/build/x64-release --output-on-failure
+        run: ctest --test-dir out/build/${{ matrix.preset }} --output-on-failure
