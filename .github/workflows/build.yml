@@ -1,0 +1,16 @@
+name: Build and Test
+on: [push, pull_request]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Get Code
+        uses: actions/checkout@v4
+      - name: Compiler
+        uses: ilammy/msvc-dev-cmd@v1
+      - name: Configure
+        run: cmake --preset x64-release
+      - name: Build
+        run: cmake --build out/build/x64-release
+      - name: Tests
+        run: ctest --test-dir out/build/x64-release --output-on-failure
