@@ -6,7 +6,7 @@
 ![C++](https://img.shields.io/badge/C++-20-00599C?style=for-the-badge&logo=cplusplus)
 ![OpenGL](https://img.shields.io/badge/OpenGL-3.3-5586A4?style=for-the-badge&logo=opengl)
 ![CMake](https://img.shields.io/badge/CMake-Build-064F8C?style=for-the-badge&logo=cmake)
-![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?style=for-the-badge)
+![Platform](https://img.shields.io/badge/Platform-Windows|Linux-0078D6?style=for-the-badge)
 ![Status](https://img.shields.io/badge/Status-In_Development-orange?style=for-the-badge)
 
 ## About
