@@ -2,6 +2,7 @@
 
 **Procedural shaders meet genetic algorithms.**
 
+[![Build and Test](https://github.com/sgtPepper815/ShaderDNA/actions/workflows/build.yml/badge.svg)](https://github.com/sgtPepper815/ShaderDNA/actions/workflows/build.yml)
 ![C++](https://img.shields.io/badge/C++-20-00599C?style=for-the-badge&logo=cplusplus)
 ![OpenGL](https://img.shields.io/badge/OpenGL-3.3-5586A4?style=for-the-badge&logo=opengl)
 ![CMake](https://img.shields.io/badge/CMake-Build-064F8C?style=for-the-badge&logo=cmake)
