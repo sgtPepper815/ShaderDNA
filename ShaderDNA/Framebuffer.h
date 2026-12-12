@@ -1,9 +1,8 @@
 #pragma once
-#include <glad/glad.h>
+#include "Genome.h"
 
 #include <array>
-
-#include "Genome.h"
+#include <glad/glad.h>
 
 struct Framebuffer
 {

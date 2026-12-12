@@ -11,3 +11,10 @@ add_subdirectory ("ShaderDNA")
 
 enable_testing()
 add_subdirectory("tests")
+
+
+option(ENABLE_CLANG_TIDY "Run clang-tidy while building" OFF)
+if(ENABLE_CLANG_TIDY)
+    find_program(CLANG_TIDY_EXE NAMES clang-tidy REQUIRED)
+    set_target_properties(ShaderDNA PROPERTIES CXX_CLANG_TIDY "${CLANG_TIDY_EXE}")
+endif()

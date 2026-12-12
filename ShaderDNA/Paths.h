@@ -3,7 +3,7 @@
 
 namespace Paths
 {
-	// directory of the running executable, independent of the working directory
-	// shader/ and assets/ are copied there by the build
-	const std::filesystem::path& executableDirectory();
-}
+// directory of the running executable, independent of the working directory
+// shader/ and assets/ are copied there by the build
+const std::filesystem::path& executableDirectory();
+} // namespace Paths
