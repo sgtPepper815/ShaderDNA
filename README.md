@@ -9,7 +9,7 @@
 ![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux-0078D6?style=for-the-badge)
 ![Status](https://img.shields.io/badge/Status-In_Development-orange?style=for-the-badge)
 
-![ShaderDNA Preview](shaderdna.jpg)
+![ShaderDNA Preview](shaderdna02.jpg)
 
 ShaderDNA treats the parameters of a procedural shader as DNA. You pick the patterns you like, and the app breeds new ones from them through crossover and mutation, generation by generation.
 
