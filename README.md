@@ -88,7 +88,7 @@ ShaderDNA/
 - [x] Interactive selection over multiple generations
 - [x] Seeds for reproducible runs
 - [x] Unit tests and CI (Windows, Linux)
-- [ ] Interactive gene editing
+- [x] Interactive gene editing
 - [ ] Genome saving and loading
 - [ ] Image and animation export
 - [ ] Additional procedural shader types
