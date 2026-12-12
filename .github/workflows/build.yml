@@ -13,13 +13,15 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - name: Get Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Install Linux dependencies
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y ninja-build libwayland-dev libxkbcommon-dev xorg-dev libgl1-mesa-dev
       - name: Compiler
         if: runner.os == 'Windows'
-        uses: ilammy/msvc-dev-cmd@v1
+        uses: TheMrMilchmann/setup-msvc-dev@v4
+        with:
+          arch: x64
       - name: Configure
         run: cmake --preset ${{ matrix.preset }}
       - name: Build
