@@ -41,4 +41,6 @@ private:
 
 	void setupTheme();
 	void loadFont();
+
+	static void DrawOffspringAttributes(Evolution& evolution);
 };

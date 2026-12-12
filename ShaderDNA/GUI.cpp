@@ -61,6 +61,15 @@ static void PercentSlider(const char* label, float& value)
 	ImGui::PopID();
 }
 
+static void FloatSlider(const char* label, float& value, GeneRange range, const char* format = "%.3f")
+{
+	ImGui::PushID(label);
+	ImGui::TextUnformatted(label);
+	ImGui::SetNextItemWidth(-FLT_MIN);
+	ImGui::SliderFloat("##value", &value, range.min, range.max, format, ImGuiSliderFlags_AlwaysClamp);
+	ImGui::PopID();
+}
+
 bool GUI::DrawAttributeWindow(std::array<float, 3>& bg, Evolution& evolution)
 {
 	const ImGuiViewport* vp = ImGui::GetMainViewport();
@@ -68,7 +77,8 @@ bool GUI::DrawAttributeWindow(std::array<float, 3>& bg, Evolution& evolution)
 	const ImGuiWindowFlags flags =
 		ImGuiWindowFlags_NoMove |
 		ImGuiWindowFlags_NoResize |
-		ImGuiWindowFlags_NoCollapse;
+		ImGuiWindowFlags_NoCollapse |
+		ImGuiWindowFlags_NoBringToFrontOnFocus;
 
 	// SETTINGS VIEWPORT
 	ImGui::SetNextWindowPos(vp->WorkPos);
@@ -115,6 +125,11 @@ bool GUI::DrawAttributeWindow(std::array<float, 3>& bg, Evolution& evolution)
 
 	ImGui::Spacing();
 
+	// Offspring
+	DrawOffspringAttributes(evolution);
+
+	ImGui::Spacing();
+
 	// PERFORMANCE
 	ImGui::TextDisabled("PERFORMANCE");
 	ImGui::Separator();
@@ -124,6 +139,22 @@ bool GUI::DrawAttributeWindow(std::array<float, 3>& bg, Evolution& evolution)
 	ImGui::End();
 
 	return newGeneration;
+}
+
+void GUI::DrawOffspringAttributes(Evolution& evolution)
+{
+	ImGui::TextDisabled("OFFSPRING");
+	ImGui::Separator();
+
+	FloatSlider("Frequency", evolution.child.frequency, frequencyRange);
+	FloatSlider("Distortion", evolution.child.distortion, distortionRange);
+	FloatSlider("Speed", evolution.child.speed, speedRange);
+	
+	// we need only colorX.r because the other channels 
+	// are stored in the same struct and will be modified as well
+	ImGui::ColorEdit3("ColorA", &evolution.child.colorA.r, ImGuiColorEditFlags_NoInputs);
+	ImGui::SameLine();
+	ImGui::ColorEdit3("ColorB", &evolution.child.colorB.r, ImGuiColorEditFlags_NoInputs);
 }
 
 void GUI::DrawShaderImage(const std::array<float, 3>& bg, const DNA& dna, bool& selected,
@@ -203,7 +234,8 @@ void GUI::DrawMainViewport(const std::array<float, 3>& bg, Evolution& evolution,
 	const ImGuiWindowFlags flags =
 		ImGuiWindowFlags_NoMove |
 		ImGuiWindowFlags_NoResize |
-		ImGuiWindowFlags_NoCollapse;
+		ImGuiWindowFlags_NoCollapse |
+		ImGuiWindowFlags_NoBringToFrontOnFocus;
 
 	ImGui::SetNextWindowPos(ImVec2(vp->WorkPos.x + settingsWidth, vp->WorkPos.y));
 	ImGui::SetNextWindowSize(ImVec2(
@@ -231,7 +263,8 @@ void GUI::DrawSecondViewport(const std::array<float, 3>& bg, Evolution& evolutio
 	const ImGuiWindowFlags flags =
 		ImGuiWindowFlags_NoMove |
 		ImGuiWindowFlags_NoResize |
-		ImGuiWindowFlags_NoCollapse;
+		ImGuiWindowFlags_NoCollapse |
+		ImGuiWindowFlags_NoBringToFrontOnFocus;
 
 	if (!ImGui::Begin("Shader View", nullptr, flags))
 	{
