@@ -7,6 +7,15 @@ struct GeneRange
 	float max;
 };
 
+struct LockedGenes
+{
+    bool frequency = false;
+    bool distortion = false;
+    bool speed = false;
+    bool colorA = false;
+    bool colorB = false;
+};
+
 inline constexpr GeneRange frequencyRange{ 6.0f, 18.0f };
 inline constexpr GeneRange distortionRange{ 0.5f, 3.5f };
 inline constexpr GeneRange speedRange{ 0.0f, 7.0f };

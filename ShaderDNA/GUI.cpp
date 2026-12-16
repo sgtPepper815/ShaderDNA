@@ -71,6 +71,18 @@ static void FloatSlider(const char* label, float& value, GeneRange range, const 
     ImGui::PopID();
 }
 
+static void LockBox(const char* label, bool& locked)
+{
+    const float width = ImGui::GetFrameHeight(); 
+
+    ImGui::PushID(label);
+    ImGui::TextUnformatted(label);
+    ImGui::SameLine();
+    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x - width);
+    ImGui::Checkbox("##lock", &locked);
+    ImGui::PopID();
+}
+
 bool GUI::DrawAttributeWindow(std::array<float, 3>& bg, Evolution& evolution)
 {
     const ImGuiViewport* vp = ImGui::GetMainViewport();
@@ -123,7 +135,7 @@ bool GUI::DrawAttributeWindow(std::array<float, 3>& bg, Evolution& evolution)
 
     ImGui::Spacing();
 
-    // Offspring
+    // OFFSPRING
     DrawOffspringAttributes(evolution);
 
     ImGui::Spacing();
@@ -145,14 +157,18 @@ void GUI::DrawOffspringAttributes(Evolution& evolution)
     ImGui::Separator();
 
     FloatSlider("Frequency", evolution.child.frequency, frequencyRange);
+    LockBox("Lock Frequency", evolution.locked.frequency);
     FloatSlider("Distortion", evolution.child.distortion, distortionRange);
+    LockBox("Lock Distortion", evolution.locked.distortion);
     FloatSlider("Speed", evolution.child.speed, speedRange);
+    LockBox("Lock Speed", evolution.locked.speed);
 
     // we need only colorX.r because the other channels
     // are stored in the same struct and will be modified as well
     ImGui::ColorEdit3("ColorA", &evolution.child.colorA.r, ImGuiColorEditFlags_NoInputs);
-    ImGui::SameLine();
     ImGui::ColorEdit3("ColorB", &evolution.child.colorB.r, ImGuiColorEditFlags_NoInputs);
+    LockBox("Lock ColorA", evolution.locked.colorA);
+    LockBox("Lock ColorB", evolution.locked.colorB);
 }
 
 void GUI::DrawShaderImage(const std::array<float, 3>& bg, const DNA& dna, bool& selected, const ShaderProgram& shader,

@@ -25,7 +25,7 @@ flowchart TD
 | `Renderer.*` | Window and OpenGL setup, the main loop, cleanup. Owns all state: `Evolution`, `ShaderProgram`, framebuffers, `GUI`. |
 | `GUI.*` | Dear ImGui interface: settings window, offspring view, parent views. Renders each DNA into its own framebuffer. |
 | `Genome.*` | Evolution logic: random population, crossover, mutation, next generation. Holds the `Evolution` state struct. |
-| `DNA.h` | The genome (`DNA`) and the value range of every gene (`GeneRange`). |
+| `DNA.h` | The genome (`DNA`), the value range of every gene (`GeneRange`) and the gene locks (`LockedGenes`). |
 | `ShaderLoader.h` | Reads, compiles and links the GLSL shaders. |
 | `Paths.*` | Finds the executable's folder (Windows and Linux). |
 | `Shaders.h`, `Framebuffer.h` | Small structs for the shader program and render targets. |
@@ -47,6 +47,7 @@ All evolution state lives in one `Evolution` object, owned by the `Renderer` and
 - `seed`, `rng`: reproducible randomness (`std::mt19937`)
 - `parentSelected`, `childSelected`: favorites, reset after each generation and on restart
 - `mutationRate`, `mutationStrength`
+- `locked`: which genes are locked (`LockedGenes`). After each generation, locked genes in all new parents and the new offspring are set back to the old offspring's values. The flags survive a restart with a new seed, the values do not.
 
 ## Build targets
 

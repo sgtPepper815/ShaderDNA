@@ -94,3 +94,57 @@ TEST(GenomeTest, WithFavoritesOnlyFavoritesBreed)
     EXPECT_FALSE(evolution.parentSelected[2]);
     EXPECT_FALSE(evolution.childSelected);
 }
+
+// checks that every new parent and the new offspring kept the locked genes
+static void expectLockedGenesKept(const Evolution& evolution, const DNA& expected)
+{
+    for (const auto& parent : evolution.population)
+    {
+        EXPECT_EQ(parent.speed, expected.speed);
+        EXPECT_EQ(parent.colorA, expected.colorA);
+    }
+    EXPECT_EQ(evolution.child.speed, expected.speed);
+    EXPECT_EQ(evolution.child.colorA, expected.colorA);
+}
+
+TEST(GenomeTest, LockedGenesKeepOffspringValueWithoutFavorites)
+{
+    Evolution evolution;
+    Genome::startEvolution(evolution, 45);
+    evolution.mutationRate = 1.0f; // every gene mutates, so nothing slips through
+    evolution.locked.speed = true;
+    evolution.locked.colorA = true;
+
+    const DNA lockedValues = evolution.child;
+
+    // locks must hold over several generations, not just one
+    for (int i = 0; i < 5; i++)
+    {
+        Genome::advanceGeneration(evolution);
+        expectLockedGenesKept(evolution, lockedValues);
+    }
+
+    // sanity check: unlocked genes still evolve, otherwise the test would prove nothing
+    EXPECT_TRUE(std::any_of(evolution.population.begin(), evolution.population.end(),
+                            [&](const DNA& parent) { return parent.distortion != lockedValues.distortion; }));
+}
+
+TEST(GenomeTest, LockedGenesKeepOffspringValueWithFavorites)
+{
+    Evolution evolution;
+    Genome::startEvolution(evolution, 45);
+    evolution.mutationRate = 1.0f;
+    evolution.locked.speed = true;
+    evolution.locked.colorA = true;
+
+    const DNA lockedValues = evolution.child;
+
+    for (int i = 0; i < 5; i++)
+    {
+        // favorites are reset after each generation, so select them every time
+        evolution.parentSelected[1] = true;
+        evolution.parentSelected[4] = true;
+        Genome::advanceGeneration(evolution);
+        expectLockedGenesKept(evolution, lockedValues);
+    }
+}

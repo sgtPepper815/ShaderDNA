@@ -17,8 +17,11 @@ struct Evolution
     std::array<bool, POPULATION_SIZE> parentSelected{};
     bool childSelected = false;
 
+
     float mutationRate = 0.35f;     // chance per gene to mutate (0.0 - 1.0)
     float mutationStrength = 0.15f; // max. shift as a fraction of the gene's range (0.15 = 15 %)
+
+    LockedGenes locked;
 
     // random stuff
     unsigned int seed = 0;

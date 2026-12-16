@@ -18,6 +18,8 @@ ShaderDNA treats the parameters of a procedural shader as DNA. You pick the patt
 - Real-time procedural GLSL patterns, six parents and one offspring
 - Genetic crossover and mutation with adjustable rate and strength
 - Interactive selection: click patterns to breed only from your favorites
+- Live gene editing: tweak the offspring's genes with sliders and color pickers
+- Gene locking: keep the genes you like while the rest keeps evolving
 - Reproducible runs: every evolution has a seed you can see, reuse or reroll
 - Unit tests (GoogleTest) and CI on Windows and Linux
 
@@ -33,6 +35,8 @@ Each pattern is defined by a genome:
 | Color A / B | 0 – 1 (RGB) | The two colors of the pattern |
 
 An offspring takes each gene from a random parent, then every gene may mutate within its range. **New generation** breeds six new parents from your favorites. Without favorites, the current offspring becomes the first parent and the rest are bred from the whole population.
+
+A **locked** gene keeps the offspring's current value in all new parents and the new offspring, so only the unlocked genes evolve. Locks stay set until you clear them. A new seed starts fresh patterns, and the locks then apply to the new offspring from the next generation on.
 
 ## Build
 
@@ -64,6 +68,7 @@ ctest --test-dir out/build/<preset> --output-on-failure
 ## Usage
 
 - **Settings** (left): generation, seed, new seed / apply seed, mutation rate and strength, **New generation**
+- **Offspring** (in Settings): sliders and color pickers for every gene, each with a lock checkbox
 - **Main viewport** (top): the offspring
 - **Shader view** (bottom): the six parents
 
@@ -89,6 +94,7 @@ ShaderDNA/
 - [x] Seeds for reproducible runs
 - [x] Unit tests and CI (Windows, Linux)
 - [x] Interactive gene editing
+- [x] Gene locking
 - [ ] Genome saving and loading
 - [ ] Image and animation export
 - [ ] Additional procedural shader types

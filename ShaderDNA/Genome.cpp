@@ -17,6 +17,30 @@ static float randomFloat(GeneRange range, std::mt19937& rng)
     return randomFloat(range.min, range.max, rng);
 }
 
+static void applyLocks(DNA& dna, const DNA& source, const LockedGenes& lockedGenes)
+{
+    if (lockedGenes.frequency)
+    {
+        dna.frequency = source.frequency;
+    }
+    if (lockedGenes.distortion)
+    {
+        dna.distortion = source.distortion;
+    }
+    if (lockedGenes.speed)
+    {
+        dna.speed = source.speed;
+    }
+    if (lockedGenes.colorA)
+    {
+        dna.colorA = source.colorA;
+    }
+    if (lockedGenes.colorB)
+    {
+        dna.colorB = source.colorB;
+    }
+}
+
 void Genome::generateDNAPopulation(int populationSize, std::vector<DNA>* population, std::mt19937& rng)
 {
     for (int i = 0; i < populationSize; i++)
@@ -81,6 +105,7 @@ DNA Genome::createChild(std::vector<DNA>* population, float mutationRate, float 
 
 void Genome::startEvolution(Evolution& evolution, unsigned int seed)
 {
+    // no applyLocks because we want a fresh start, lock checkboxes stay the same for advanceGeneration
     evolution.seed = seed;
     evolution.rng.seed(evolution.seed);
 
@@ -96,6 +121,8 @@ void Genome::startEvolution(Evolution& evolution, unsigned int seed)
 
 void Genome::advanceGeneration(Evolution& evolution)
 {
+    const DNA lockedValues = evolution.child;
+
     std::vector<DNA> breeders;
     for (int i = 0; i < POPULATION_SIZE; i++)
     {
@@ -129,4 +156,12 @@ void Genome::advanceGeneration(Evolution& evolution)
     evolution.parentSelected.fill(false);
     evolution.childSelected = false;
     ++evolution.generation;
+
+    // what you see is what you breed
+    for (auto& parent : evolution.population)
+    {
+        applyLocks(parent, lockedValues, evolution.locked);
+    }
+
+    applyLocks(evolution.child, lockedValues, evolution.locked);
 }
