@@ -45,8 +45,12 @@ FetchContent_Declare(
     GIT_SHALLOW TRUE
 )
 
+FetchContent_Declare(
+	json
+	URL https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz
+)
 
-FetchContent_MakeAvailable(glfw glm imgui)
+FetchContent_MakeAvailable(glfw glm imgui json)
 
 find_package(OpenGL REQUIRED)
 
@@ -82,9 +86,9 @@ target_include_directories(glad PUBLIC
 )
 
 # Core logic, shared by the app and the tests
-add_library(ShaderDNACore STATIC Genome.cpp Genome.h DNA.h)
+add_library(ShaderDNACore STATIC Genome.cpp Genome.h DNA.h GenomeStorage.h)
 target_include_directories(ShaderDNACore PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
-target_link_libraries(ShaderDNACore PUBLIC glm::glm)
+target_link_libraries(ShaderDNACore PUBLIC glm::glm nlohmann_json::nlohmann_json)
 set_target_properties(ShaderDNACore PROPERTIES
     CXX_STANDARD 20
     CXX_STANDARD_REQUIRED ON

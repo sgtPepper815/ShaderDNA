@@ -1,8 +1,11 @@
 #include "GUI.h"
 
+#include "GenomeStorage.h"
 #include "Paths.h"
 
 #include <algorithm>
+#include <chrono>
+#include <format>
 #include <random>
 
 GUI::GUI(GLFWwindow* window)
@@ -73,7 +76,7 @@ static void FloatSlider(const char* label, float& value, GeneRange range, const 
 
 static void LockBox(const char* label, bool& locked)
 {
-    const float width = ImGui::GetFrameHeight(); 
+    const float width = ImGui::GetFrameHeight();
 
     ImGui::PushID(label);
     ImGui::TextUnformatted(label);
@@ -169,6 +172,40 @@ void GUI::DrawOffspringAttributes(Evolution& evolution)
     ImGui::ColorEdit3("ColorB", &evolution.child.colorB.r, ImGuiColorEditFlags_NoInputs);
     LockBox("Lock ColorA", evolution.locked.colorA);
     LockBox("Lock ColorB", evolution.locked.colorB);
+
+    const bool saveOffspring = ImGui::Button("Save offspring", ImVec2(-FLT_MIN, 0.0f));
+    ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+    ImGui::PopStyleColor();
+
+    // survive across frames, like seedInput
+    static std::string saveMessage;
+    static bool saveFailed = false;
+
+    if (saveOffspring)
+    {
+        const auto now = std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now());
+
+        //  Timestamp has one - second resolution.Two saves in the same second can only be the same offspring,
+        //  so overwriting is harmless
+        const std::filesystem::path path =
+            Paths::executableDirectory() / "genomes" / std::format("genome_{:%Y-%m-%d_%H-%M-%S}.json", now);
+        bool saved = GenomeStorage::save(evolution.child, path);
+
+        // only set the text here, it is drawn below in every frame
+        saveFailed = !saved;
+        saveMessage = saved ? "Genome saved in " + path.string() : "Saving genome failed, try again!";
+    }
+
+    if (!saveMessage.empty())
+    {
+        if (saveFailed)
+            ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.95f, 0.35f, 0.35f, 1.0f));
+
+        ImGui::TextWrapped("%s", saveMessage.c_str());
+
+        if (saveFailed)
+            ImGui::PopStyleColor();
+    }
 }
 
 void GUI::DrawShaderImage(const std::array<float, 3>& bg, const DNA& dna, bool& selected, const ShaderProgram& shader,
