@@ -95,7 +95,7 @@ ShaderDNA/
 - [x] Unit tests and CI (Windows, Linux)
 - [x] Interactive gene editing
 - [x] Gene locking
-- [ ] Genome saving and loading
+- [x] Genome saving and loading
 - [ ] Image and animation export
 - [ ] Additional procedural shader types
 - [ ] Shader hot reload
