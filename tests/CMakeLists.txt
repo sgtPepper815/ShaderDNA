@@ -11,6 +11,7 @@ FetchContent_MakeAvailable(googletest)
 
 add_executable(ShaderDNATests
 	GenomeTests.cpp
+	GenomeStorageTests.cpp
 )
 
 set_target_properties(ShaderDNATests PROPERTIES

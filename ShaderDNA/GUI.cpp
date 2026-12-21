@@ -86,6 +86,73 @@ static void LockBox(const char* label, bool& locked)
     ImGui::PopID();
 }
 
+static void LoadGenomeButton(Evolution& evolution)
+{
+    const bool loadOffspring = ImGui::Button("Load offspring", ImVec2(-FLT_MIN, 0.0f));
+
+    static std::vector<std::filesystem::path> savedGenomes;
+    static int selected = -1;       // -1 = nothing selected
+    static std::string loadMessage; // survives across frames
+
+    if (!loadMessage.empty())
+    {
+        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.95f, 0.35f, 0.35f, 1.0f));
+        ImGui::TextWrapped("%s", loadMessage.c_str());
+        ImGui::PopStyleColor();
+    }
+
+    if (loadOffspring)
+    {
+        const std::filesystem::path path = Paths::genomesDirectory();
+        savedGenomes = GenomeStorage::listGenomeFiles(path);
+        selected = -1; 
+        ImGui::OpenPopup("Choose Genome"); // signals only "open"
+    }
+
+    ImGui::SetNextWindowSize(ImVec2(300.0f, 250.0f), ImGuiCond_Appearing);
+    if (ImGui::BeginPopupModal("Choose Genome")) // called every frame
+    {
+        // scrollable list with fixed height, leaves room for the buttons below
+        ImGui::BeginChild("list", ImVec2(0.0f, -ImGui::GetFrameHeightWithSpacing()), ImGuiChildFlags_Borders);
+        for (int i = 0; i < static_cast<int>(savedGenomes.size()); ++i)
+        {
+            if (ImGui::Selectable(savedGenomes[i].filename().string().c_str(), selected == i))
+            {
+                selected = i;
+            }
+        }
+        ImGui::EndChild();
+
+        ImGui::BeginDisabled(selected < 0); // "Load" only clickable with a selection
+
+        if (ImGui::Button("Load"))
+        {
+            if (const auto genome = GenomeStorage::load(savedGenomes[selected]))
+            {
+                evolution.child = *genome;
+                evolution.childSelected = true; // make loaded genome as selected for further breeding
+                evolution.locked = {}; // unlock all attributes
+                loadMessage.clear(); // remove the old error message (if any)
+            }
+            else
+            {
+                loadMessage = "Could not load " + savedGenomes[selected].filename().string() +
+                              ": the file is invalid or damaged.";
+            }
+            ImGui::CloseCurrentPopup();
+        }
+        ImGui::EndDisabled();
+
+        ImGui::SameLine();
+        if (ImGui::Button("Cancel"))
+        {
+            ImGui::CloseCurrentPopup();
+        }
+
+        ImGui::EndPopup(); // only inside the if!
+    }
+}
+
 bool GUI::DrawAttributeWindow(std::array<float, 3>& bg, Evolution& evolution)
 {
     const ImGuiViewport* vp = ImGui::GetMainViewport();
@@ -174,8 +241,6 @@ void GUI::DrawOffspringAttributes(Evolution& evolution)
     LockBox("Lock ColorB", evolution.locked.colorB);
 
     const bool saveOffspring = ImGui::Button("Save offspring", ImVec2(-FLT_MIN, 0.0f));
-    ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
-    ImGui::PopStyleColor();
 
     // survive across frames, like seedInput
     static std::string saveMessage;
@@ -183,12 +248,7 @@ void GUI::DrawOffspringAttributes(Evolution& evolution)
 
     if (saveOffspring)
     {
-        const auto now = std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now());
-
-        //  Timestamp has one - second resolution.Two saves in the same second can only be the same offspring,
-        //  so overwriting is harmless
-        const std::filesystem::path path =
-            Paths::executableDirectory() / "genomes" / std::format("genome_{:%Y-%m-%d_%H-%M-%S}.json", now);
+        const std::filesystem::path path = Paths::newGenomeFilePath();
         bool saved = GenomeStorage::save(evolution.child, path);
 
         // only set the text here, it is drawn below in every frame
@@ -206,6 +266,9 @@ void GUI::DrawOffspringAttributes(Evolution& evolution)
         if (saveFailed)
             ImGui::PopStyleColor();
     }
+
+    LoadGenomeButton(evolution);
+    
 }
 
 void GUI::DrawShaderImage(const std::array<float, 3>& bg, const DNA& dna, bool& selected, const ShaderProgram& shader,
